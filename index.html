@@ -108,7 +108,7 @@ function chart(){if(!S.start)return'<p class="note">התחל ללמוד ותופ
  const cum=d=>{let c=0;S.log.forEach(e=>{if(new Date(e.t)<=new Date(s.getTime()+(d+1)*864e5))c+=e.a.length/2});return c};
  for(let d=0;d<days;d++){const x=30+d*(W-50)/(days-1),yv=v=>H-20-v/DAPIM*(H-40);pts.push(x+','+yv(Math.min(DAPIM,(d+1)*S.pace)));ac.push(x+','+yv(cum(d)))}
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr"><polyline points="${pts.join(' ')}" fill="none" stroke="#9aa88c" stroke-width="3" stroke-dasharray="7 5"/><polyline points="${ac.join(' ')}" fill="none" stroke="#b8862a" stroke-width="4"/></svg><div class="lab">━ בפועל &nbsp; ┅ תכנית</div>`}
-function daf(){const d=curDaf==null?(nextAmud()<0?2:dafOf(nextAmud())-2):curDaf;curDaf=d;const n=d+2,id=d;
+function daf(){const d=curDaf==null?(nextAmud()<0?2:dafOf(nextAmud())-2):curDaf;curDaf=d;const n=d+2,id=d+1;
  const opts=Array.from({length:DAPIM},(_,i)=>`<option value="${i}" ${i==d?'selected':''}>${heb(i+2)}</option>`).join('');
  const ch=CH.findIndex(c=>2*d>=c[1]&&2*d<=c[2])+1;
  const notes=JSON.parse(localStorage.getItem('berachot-notes')||'{}');
