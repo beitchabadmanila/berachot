@@ -115,7 +115,7 @@ function daf(){const d=curDaf==null?(nextAmud()<0?2:dafOf(nextAmud())-2):curDaf;
  const ch=CH.findIndex(c=>2*d>=c[1]&&2*d<=c[2])+1;
  const notes=JSON.parse(localStorage.getItem('berachot-notes')||'{}');
  document.getElementById('v-daf').innerHTML=`<div class="fr"><h2>דף ${heb(n)} · פרק ${ch} ${CH[ch-1][0]}</h2><select onchange="go('daf',+this.value)">${opts}</select><div class="lk" style="margin-top:14px">
- ${(SUMS||[]).includes(n)?`<a class="m" target="_blank" rel="noopener" href="summaries/d${String(n).padStart(2,'0')}.pdf"><span>הסיכום המעוצב (PDF)</span><small>עם טבלאות</small></a>`:''}
+ ${(SUMS||[]).includes(n)?`<a class="m" href="summaries/d${String(n).padStart(2,'0')}.pdf" onclick="return openPdf(this.href,event)"><span>הסיכום המעוצב (PDF)</span><small>עם טבלאות</small></a>`:''}
  <a class="m" target="_blank" rel="noopener" href="https://daf-yomi.com/dafyomi.aspx?id=${id}"><span>סיכומי הדף</span><small>פורטל הדף היומי</small></a>
  <a target="_blank" rel="noopener" href="https://www.sefaria.org/Berakhot.${n}a"><span>הגמרא עם מפרשים (ע״א)</span><small>ספריא</small></a>
  <a target="_blank" rel="noopener" href="https://www.sefaria.org/Berakhot.${n}b"><span>הגמרא עם מפרשים (ע״ב)</span><small>ספריא</small></a>
@@ -123,11 +123,27 @@ function daf(){const d=curDaf==null?(nextAmud()<0?2:dafOf(nextAmud())-2):curDaf;
  <a target="_blank" rel="noopener" href="https://www.sinai.org.il/sinai-daf-yomi/daf-yomi-brachot/"><span>שיעור קצר</span><small>סיני · 15 דקות</small></a></div>
  <label>הסיכום שלי לדף</label><textarea id="nt" onchange="sn(${n})">${notes[n]||''}</textarea></div>`}
 let SUMS=null;
+
+function openPdf(u,e){if(e)e.preventDefault();
+ let o=document.getElementById('pdfov');if(o)o.remove();
+ o=document.createElement('div');o.id='pdfov';
+ o.style.cssText='position:fixed;inset:0;z-index:9999;background:#f4efe0;display:flex;flex-direction:column';
+ o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#6b8f71;color:#fff;font-weight:700"><span>הסיכום</span><button id="pdfx" style="font-size:16px;padding:6px 14px;border:0;border-radius:8px;background:#d4af37;color:#222;font-weight:700">סגור ✕</button></div><div id="pdfb" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;text-align:center"><p>טוען…</p></div>';
+ document.body.appendChild(o);document.body.style.overflow='hidden';
+ const close=()=>{o.remove();document.body.style.overflow=''};document.getElementById('pdfx').onclick=close;
+ const go=async()=>{try{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await L.getDocument(u).promise;const b=document.getElementById('pdfb');b.innerHTML='';
+  const w=Math.min(b.clientWidth-16,900),dpr=Math.min(window.devicePixelRatio||1,2);
+  for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const v0=p.getViewport({scale:1});const sc=w/v0.width;const v=p.getViewport({scale:sc*dpr});
+   const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.cssText='width:'+w+'px;height:auto;display:block;margin:0 auto 10px;box-shadow:0 1px 6px #0003;background:#fff';b.appendChild(c);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+ }catch(x){document.getElementById('pdfb').innerHTML='<p>לא הצלחתי לטעון את הסיכום</p>'}};
+ if(window.pdfjsLib)go();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=go;document.head.appendChild(sc)}
+ return false}
 function sum(){const v=document.getElementById('v-sum');
  if(SUMS===null){v.innerHTML='<div class="fr"><div class="note">טוען…</div></div>';fetch('summaries/list.json?'+Date.now()).then(r=>r.json()).then(j=>{SUMS=j}).catch(()=>{SUMS=[]}).then(()=>{if(tab=='sum')sum()});return}
  const have=new Set(SUMS);
  v.innerHTML=`<div class="fr"><h2>סיכומים מעוצבים</h2><div class="note" style="margin-bottom:12px">סיכום מעוצב לכל דף, עם טבלאות (PDF). מוכנים: ${SUMS.length} מתוך ${DAPIM} דפים.</div></div>`+CH.map((c,i)=>{
-  const cells=[];for(let d=2;d<=64;d++){if(CH.findIndex(x=>2*(d-2)>=x[1]&&2*(d-2)<=x[2])!=i)continue;const t=heb(d).replace('״','').replace('׳','');cells.push(have.has(d)?`<a target="_blank" rel="noopener" href="summaries/d${String(d).padStart(2,'0')}.pdf"><span style="all:unset">${t}</span><small>פתח סיכום</small></a>`:`<span>${t}<small>בקרוב</small></span>`)}
+  const cells=[];for(let d=2;d<=64;d++){if(CH.findIndex(x=>2*(d-2)>=x[1]&&2*(d-2)<=x[2])!=i)continue;const t=heb(d).replace('״','').replace('׳','');cells.push(have.has(d)?`<a href="summaries/d${String(d).padStart(2,'0')}.pdf" onclick="return openPdf(this.href,event)"><span style="all:unset">${t}</span><small>פתח סיכום</small></a>`:`<span>${t}<small>בקרוב</small></span>`)}
   return `<div class="fr"><h2>פרק ${i+1} · ${c[0]}</h2><div class="sg">${cells.join('')}</div></div>`}).join('')}
 function sn(n){const o=JSON.parse(localStorage.getItem('berachot-notes')||'{}');o[n]=document.getElementById('nt').value;localStorage.setItem('berachot-notes',JSON.stringify(o))}
 function exp(){const b=new Blob([JSON.stringify({S,notes:JSON.parse(localStorage.getItem('berachot-notes')||'{}')})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='berachot-backup.json';a.click()}
