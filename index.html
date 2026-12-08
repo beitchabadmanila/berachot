@@ -43,11 +43,12 @@ input,select{width:100%;font-size:20px;padding:11px 14px;border:2px solid #c49a3
 .trk{text-align:center;cursor:pointer}.trk.s{background:rgba(184,134,42,.2);box-shadow:0 0 0 4px rgba(184,134,42,.5)}
 .hide{display:none}.note{color:var(--tx2);font-size:15px}
 textarea{width:100%;min-height:90px;font-size:18px;padding:10px;border:2px solid #c49a3a;border-radius:14px;font-family:inherit;background:rgba(255,255,255,.8)}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.sg a,.sg span{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #c49a3a;border-radius:16px;padding:12px 4px;background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.5));color:var(--gd);text-decoration:none;font-family:'Noto Serif Hebrew',serif;font-weight:900;font-size:26px;line-height:1.1}.sg a small{font-family:inherit;font-size:13px;font-weight:700;color:var(--tx2);margin-top:4px}.sg span{opacity:.45;border-style:dashed;cursor:default}.sg span small{font-size:12px;font-weight:700}
 </style></head><body><div class="wrap">
 <div class="orn"><i></i>❖ ✦ ❖<i></i></div><h1>מסכת ברכות</h1><div class="orn"><i></i>✦<i></i></div>
 <div class="sub" style="font-size:22px;font-weight:700">המסלול האישי לסיום מסכת ברכות בעז"ה</div>
 <nav id="nav"></nav>
-<div id="v-home"></div><div id="v-add" class="hide"></div><div id="v-plan" class="hide"></div><div id="v-daf" class="hide"></div>
+<div id="v-home"></div><div id="v-add" class="hide"></div><div id="v-plan" class="hide"></div><div id="v-daf" class="hide"></div><div id="v-sum" class="hide"></div>
 <div class="orn" style="margin-top:30px"><i></i>❖<i></i></div><div class="sub" style="font-family:'Noto Serif Hebrew',serif;font-size:22px;font-weight:700;color:#8a5f14;margin-top:10px">יחי אדוננו מורנו ורבינו מלך המשיח לעולם ועד</div>
 </div>
 <script>
@@ -63,12 +64,12 @@ const save=()=>localStorage.setItem('berachot',JSON.stringify(S));
 const learned=()=>{const m={};S.log.forEach(e=>e.a.forEach(i=>m[i]=e));return m};
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const fmt=d=>new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
-let tab='home',sel=null,addSel={a:'א',place:null,daf:null},curDaf=null;
-function nav(){const t=[['home','ראשי'],['add','הוספת לימוד'],['plan','מסלול'],['daf','דפים וקישורים']];
+let tab=location.hash=='#sum'?'sum':'home',sel=null,addSel={a:'א',place:null,daf:null},curDaf=null;
+function nav(){const t=[['home','ראשי'],['add','הוספת לימוד'],['plan','מסלול'],['daf','דפים וקישורים'],['sum','סיכומים']];
  document.getElementById('nav').innerHTML=t.map(([k,v])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${v}</button>`).join('');
- ['home','add','plan','daf'].forEach(k=>document.getElementById('v-'+k).classList.toggle('hide',k!=tab))}
+ ['home','add','plan','daf','sum'].forEach(k=>document.getElementById('v-'+k).classList.toggle('hide',k!=tab))}
 function go(k,d){tab=k;if(d!==undefined)curDaf=d;render()}
-function render(){nav();({home,add,plan,daf})[tab]()}
+function render(){nav();({home,add,plan,daf,sum})[tab]()}
 function nextAmud(){const m=learned();for(let i=0;i<N;i++)if(!m[i])return i;return -1}
 function projected(){const m=learned(),done=Object.keys(m).length;if(!S.log.length||!done)return null;
  const first=Math.min(...S.log.map(e=>+new Date(e.t)));const days=Math.max(1,(Date.now()-first)/864e5);const rate=done/days;return new Date(Date.now()+(N-done)/rate*864e5)}
@@ -114,15 +115,24 @@ function daf(){const d=curDaf==null?(nextAmud()<0?2:dafOf(nextAmud())-2):curDaf;
  const ch=CH.findIndex(c=>2*d>=c[1]&&2*d<=c[2])+1;
  const notes=JSON.parse(localStorage.getItem('berachot-notes')||'{}');
  document.getElementById('v-daf').innerHTML=`<div class="fr"><h2>דף ${heb(n)} · פרק ${ch} ${CH[ch-1][0]}</h2><select onchange="go('daf',+this.value)">${opts}</select><div class="lk" style="margin-top:14px">
+ ${(SUMS||[]).includes(n)?`<a class="m" target="_blank" rel="noopener" href="summaries/d${String(n).padStart(2,'0')}.pdf"><span>הסיכום המעוצב (PDF)</span><small>עם טבלאות</small></a>`:''}
  <a class="m" target="_blank" rel="noopener" href="https://daf-yomi.com/dafyomi.aspx?id=${id}"><span>סיכומי הדף</span><small>פורטל הדף היומי</small></a>
  <a target="_blank" rel="noopener" href="https://www.sefaria.org/Berakhot.${n}a"><span>הגמרא עם מפרשים (ע״א)</span><small>ספריא</small></a>
  <a target="_blank" rel="noopener" href="https://www.sefaria.org/Berakhot.${n}b"><span>הגמרא עם מפרשים (ע״ב)</span><small>ספריא</small></a>
  <a target="_blank" rel="noopener" href="https://dafyomi.co.il/berachos/points/points.htm"><span>Point by point summary</span><small>English · KIH</small></a>
  <a target="_blank" rel="noopener" href="https://www.sinai.org.il/sinai-daf-yomi/daf-yomi-brachot/"><span>שיעור קצר</span><small>סיני · 15 דקות</small></a></div>
  <label>הסיכום שלי לדף</label><textarea id="nt" onchange="sn(${n})">${notes[n]||''}</textarea></div>`}
+let SUMS=null;
+function sum(){const v=document.getElementById('v-sum');
+ if(SUMS===null){v.innerHTML='<div class="fr"><div class="note">טוען…</div></div>';fetch('summaries/list.json?'+Date.now()).then(r=>r.json()).then(j=>{SUMS=j}).catch(()=>{SUMS=[]}).then(()=>{if(tab=='sum')sum()});return}
+ const have=new Set(SUMS);
+ v.innerHTML=`<div class="fr"><h2>סיכומים מעוצבים</h2><div class="note" style="margin-bottom:12px">סיכום מעוצב לכל דף, עם טבלאות (PDF). מוכנים: ${SUMS.length} מתוך ${DAPIM} דפים.</div></div>`+CH.map((c,i)=>{
+  const cells=[];for(let d=2;d<=64;d++){if(CH.findIndex(x=>2*(d-2)>=x[1]&&2*(d-2)<=x[2])!=i)continue;const t=heb(d).replace('״','').replace('׳','');cells.push(have.has(d)?`<a target="_blank" rel="noopener" href="summaries/d${String(d).padStart(2,'0')}.pdf"><span style="all:unset">${t}</span><small>פתח סיכום</small></a>`:`<span>${t}<small>בקרוב</small></span>`)}
+  return `<div class="fr"><h2>פרק ${i+1} · ${c[0]}</h2><div class="sg">${cells.join('')}</div></div>`}).join('')}
 function sn(n){const o=JSON.parse(localStorage.getItem('berachot-notes')||'{}');o[n]=document.getElementById('nt').value;localStorage.setItem('berachot-notes',JSON.stringify(o))}
 function exp(){const b=new Blob([JSON.stringify({S,notes:JSON.parse(localStorage.getItem('berachot-notes')||'{}')})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='berachot-backup.json';a.click()}
 function imp(i){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);Object.assign(S,o.S);save();localStorage.setItem('berachot-notes',JSON.stringify(o.notes||{}));render()}catch(e){alert('קובץ לא תקין')}};r.readAsText(i.files[0])}
+fetch('summaries/list.json?'+Date.now()).then(r=>r.json()).then(j=>{SUMS=j}).catch(()=>{SUMS=[]}).then(()=>render());
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
