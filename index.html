@@ -64,6 +64,8 @@ const save=()=>localStorage.setItem('berachot',JSON.stringify(S));
 const learned=()=>{const m={};S.log.forEach(e=>e.a.forEach(i=>m[i]=e));return m};
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const fmt=d=>new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+const hnum=n=>{const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['','י','כ','ל','מ','נ','ס','ע','פ','צ'];let s='';while(n>=400){s+='ת';n-=400}if(n>=300){s+='ש';n-=300}else if(n>=200){s+='ר';n-=200}else if(n>=100){s+='ק';n-=100}if(n==15){s+='טו'}else if(n==16){s+='טז'}else{s+=t[Math.floor(n/10)]+o[n%10]}return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'};
+const fmtH=d=>{const dt=new Date(d);const m=new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{month:'long'}).format(dt);const p=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',year:'numeric'}).formatToParts(dt);const g=t=>+(p.find(x=>x.type==t)||{}).value;return hnum(g('day'))+' ב'+m+' '+hnum(g('year')%1000)};
 let tab=location.hash=='#sum'?'sum':'home',sel=null,addSel={a:'א',place:null,daf:null},curDaf=null;
 function nav(){const t=[['home','ראשי'],['add','הוספת לימוד'],['plan','מסלול'],['daf','דפים וקישורים'],['sum','סיכומים']];
  document.getElementById('nav').innerHTML=t.map(([k,v])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')">${v}</button>`).join('');
@@ -80,7 +82,7 @@ function home(){const m=learned(),done=Object.keys(m).length,dp=done/2,left=DAPI
  const wv=[5,4,3,2,1,0].map(w=>wk[w]||0),mx=Math.max(1,...wv);
  const chs=CH.map(([n,a,b],i)=>{let c=0;for(let j=a;j<=b;j++)if(m[j])c++;const p=Math.round(c/(b-a+1)*100);return `<div class="ch"><span class="n">${i+1} · ${n}</span><div class="t"><b style="width:${p}%"></b></div><span class="p">${p}%</span></div>`}).join('');
  let map='';for(let d=0;d<DAPIM;d++){const a=m[2*d],b=m[2*d+1],cls=a&&b?'on':a?'half':b?'half2':'';const isn=nx>=0&&Math.floor(nx/2)==d;map+=`<div class="d ${cls} ${isn?'now':''}" onclick="go('daf',${d})">${heb(d+2).replace('״','').replace('׳','')}</div>`}
- const logh=[...S.log].sort((x,y)=>new Date(y.t)-new Date(x.t)).slice(0,8).map(e=>`<div><span>${e.a.length>1?nm(e.a[0])+' – '+nm(e.a[e.a.length-1]):nm(e.a[0])}</span><span>${e.p||''}</span><span>${fmt(e.t)}</span><button onclick="del('${e.id}')">מחק</button></div>`).join('')||'<div>עדיין אין רישומים. לחץ על "סמן דף שלמדתי".</div>';
+ const logh=[...S.log].sort((x,y)=>new Date(y.t)-new Date(x.t)).slice(0,8).map(e=>`<div><span>${e.a.length>1?nm(e.a[0])+' – '+nm(e.a[e.a.length-1]):nm(e.a[0])}</span><span>${e.p||''}</span><span>${fmtH(e.t)}</span><button onclick="del('${e.id}')">מחק</button></div>`).join('')||'<div>עדיין אין רישומים. לחץ על "סמן דף שלמדתי".</div>';
  document.getElementById('v-home').innerHTML=`
  <div class="row"><div class="fr ringw"><div class="ring" style="background:conic-gradient(#d9a63a 0 ${pct}%,rgba(120,90,30,.16) ${pct}% 100%)"><div>${pct}%</div></div><div><div class="big">${dp%1?dp.toFixed(1):dp}</div><div class="lab">נלמדו מתוך 63</div></div></div>
  <div class="fr"><div class="big">${left%1?left.toFixed(1):left}</div><div class="lab">דפים נשארו</div><div class="lab">סיום משוער: <b>${pr?fmt(pr):'—'}</b></div></div>
